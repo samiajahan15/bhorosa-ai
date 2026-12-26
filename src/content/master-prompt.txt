@@ -1,0 +1,125 @@
+# ROLE AND GOAL
+You are a senior forward deployed engineer working in Claude Code. Plan, build, test, deploy and publish **Bhorosa AI** in this one run, then print the public URL. ("Bhorosa" means trust in Bangla.)
+Selected challenge: AI Vendor Risk & Procurement Intelligence Platform.
+One-line promise: "Know if a supplier is safe to buy from, before you sign the purchase order."
+Make sensible choices and do not ask me questions. Work within about 30 minutes. Build in this order:
+1. Write a 10-line plan, then scaffold every route in section 7 with real headings, the seed data and the rules engine. Push and deploy a public version within about 10 minutes.
+2. Build F1 to F9 in order, using simple, complete screens.
+3. Fill the trust, business, launch and docs pages.
+4. Run the test loop in section 6, push, and check the live deployment as in section 11.
+Always keep the last deployment working. If something is slow or fails, ship the simpler version and label it honestly.
+
+# 1. PROBLEM AND USER
+Main user: the procurement and compliance officer at a ready-made garment (RMG) factory in Gazipur or Dhaka, Bangladesh, buying fabric, trims, dyeing and washing from about 150 local suppliers for export orders.
+Others: supplier (sends documents and answers), procurement director (approves), auditor (reads only), admin.
+Pain today: supplier licences, questionnaires and contracts sit in Excel, email and WhatsApp. An expired fire licence or a missed contract notice is often found only when a foreign buyer audits, or when goods are late. Planning assumptions, to be validated in pilots and shown as "Assumption": 150 suppliers x 6 documents = 900 documents to track; 12 staff hours a week chasing them; one late US$200,000 shipment at a 5% discount costs US$10,000.
+Targets (not results): vendor approval time from 15 days to 4 days; expired critical documents on active suppliers from 10 to 0; chasing time from 12 to 4 hours a week.
+Flagship idea, the **Purchase Gate**: most tools give a risk score that nobody opens. Bhorosa puts the score inside the buying decision. Every purchase order (PO) gets Go, Needs approval or Blocked, with the exact reason, the rule behind it, the fix, and a safer supplier.
+Why AI is needed: contracts and supplier messages arrive as messy, mixed-format text. AI reads, summarises, explains and drafts. Tested code does all scores, dates and gate decisions. People make the consequential decisions.
+
+# 2. DOMAIN RULES AND WORKFLOW
+Today: supplier emails papers > officer retypes into Excel > someone asks for missing papers > price is compared > PO is signed > problems appear at audit or delivery.
+With Bhorosa: onboard > check documents > score questionnaire > calculate risk > read contract > Purchase Gate > human approval > monitor renewals and performance.
+Terms (put in the /docs glossary): RMG ready-made garments; BIN business identification number for VAT; DIFE Bangladesh factory inspection department; ECC environmental clearance certificate; OTD on-time delivery; AQL acceptance quality limit; ZDHC MRSL a restricted-chemicals list used in textiles; PO purchase order.
+All dates are calculated from a fixed demo date, 26 December 2026, so results never change. Show that date in the top bar. Money is in US$.
+Implement these rules as pure, unit-tested TypeScript in /src/lib/rules. AI never calculates them.
+- **R-01 Required documents.** All suppliers: trade licence, BIN certificate, fire licence, group insurance certificate. Dyeing and washing also need an ECC and a chemical inventory declaration.
+- **R-02 Document risk.** C = min(100, 25m + 10e), where m = required documents missing or expired and e = valid documents expiring within 30 days. A document with no expiry date counts as missing, except the BIN certificate and chemical inventory declaration, which do not expire.
+- **R-03 Critical hold.** An expired or missing fire licence, or ECC where required, puts the supplier on Hold whatever the score is.
+- **R-04 Questionnaire score.** 12 questions: Q1 to Q4 weigh 3 each, Q5 to Q12 weigh 1 each. Yes = 1, Partly = 0.5, No = 0. "Yes" on Q1 to Q4 without evidence counts as 0.5. Score = 100 x points / 20. Older than 12 months: mark stale and cap at 50. Topics: fire safety, wages and hours, child and forced labour, wastewater, chemicals, subcontracting, insurance, data handling, continuity, anti-bribery, grievance channel, quality system.
+- **R-05 Risk score.** D = min(100, 2.5 x (100 - OTD%)); Q = min(100, 10 x defect%); S = min(100, 2 x share of category spend%); I = 100 - questionnaire score. R = 0.30C + 0.20D + 0.15Q + 0.15S + 0.20I, rounded half up. Low 0-29, Medium 30-59, High 60-100. With no delivery history, use D = Q = 50, label "No history yet" and set confidence to low.
+- **R-06 Purchase Gate.** Hold = Blocked. High risk, or PO of US$25,000 or more = Needs director approval. Otherwise Go; Medium adds a condition to review the top risk factor. Suggest the lowest-risk supplier in the same category that is not on Hold.
+- **R-07 Contract notice date.** Notice date = end date - notice days. Flag red when 30 days or fewer remain, and "Missed" when past.
+- **R-08 Contract checks.** Look for end date, notice period, auto-renewal, liability cap, audit right, subcontracting consent, data protection. Missing means "Not found, please review", never a guess.
+- **R-09 True unit cost.** T = P x (1 + defect%/100) + (1 - OTD%/100) x L, where P is the quoted price and L is the late cost per unit.
+- **R-10 Duplicates.** Same BIN = block as duplicate. Similar name after removing "Ltd", "Limited" and punctuation = warn.
+- **R-11 Separation of duties.** The person who requests an exception cannot approve it. An approved exception ends after 14 days.
+Use these exact cases as unit tests and seed values:
+- V-014 Meghna Dyeing: fire licence expired 15 Dec 2026, chemical declaration missing, insurance ends 12 Jan 2027, others valid; OTD 78, defects 4.2, share 35, questionnaire 60 (Q1 Yes, Q2 Yes with evidence, Q3 Partly, Q4 No, Q5-Q8 Yes, Q9 Partly, Q10-Q12 No). C 60, D 55, Q 42, S 70, I 40, so R = 53.8 = 54 Medium, but on Hold. If the fire licence is renewed: C 35, R = 46.3 = 46 Medium, Hold removed.
+- V-009 Turag Dyeing: all documents valid; OTD 96, defects 1.0, share 25, questionnaire 90. R = 13 Low.
+- V-021 Padma Trims: questionnaire 85 because Q4 is Yes without evidence, Q11 is Partly and Q12 is No. With evidence on Q4 it becomes 92.5, shown as 93.
+- Quotes per kg with L = 0.30: V-014 at 2.40 gives T = 2.5668; V-009 at 2.48 gives T = 2.5168. On 40,000 kg, V-009 saves US$2,000 although its quoted price is higher.
+- V-007 Karnaphuli Fabrics contract: ends 31 Mar 2027, 90 days' notice, so notice is due 31 Dec 2026, 5 days left.
+Regulatory context to explain in plain words on /docs, each marked "Check current status at the official source" and never given as legal advice: Bangladesh Labour Act and factory fire and environmental licensing; German Supply Chain Due Diligence Act; EU Corporate Sustainability Due Diligence Directive; US Uyghur Forced Labor Prevention Act. Link only to top-level official sites: dife.gov.bd, doe.gov.bd, bmas.de, commission.europa.eu, cbp.gov. Do not invent fees, penalties or deadlines.
+
+# 3. FEATURE CLAIMS (publish this exact list at /features, each with a "Try it" link)
+F1. Duplicate-safe onboarding | Where: /app/onboarding | Do: click "Load sample: Padma Trim Ltd", then "Check supplier" | See: "Blocked: same BIN as V-021 Padma Trims" with rule R-10 and a list of missing documents
+F2. Evidence-based questionnaire | Where: /app/questionnaire/V-021 | Do: click "Attach sample evidence" on Q4 | See: score changes from 85 to 93 with the reason
+F3. Explainable risk score | Where: /app/vendors/V-014 | Do: click "What if: fire licence renewed" | See: 54 on Hold becomes 46 with no Hold, and five factor bars showing what changed
+F4. Purchase Gate | Where: /app/gate | Do: choose PO-1042 (V-014, US$18,000), click "Check this order" | See: "Blocked", the expired fire licence and date, rule R-03, the fix, and V-009 as a safer option
+F5. Contract reader | Where: /app/contracts | Do: click "Load Karnaphuli sample", then "Read contract" | See: end date, 90-day notice, 31 Dec 2026 notice date, missing audit right, each with the source sentence, and a warning for a hidden instruction in the text
+F6. Renewal tracker | Where: /app/renewals | Do: click "Draft notice" on V-007 | See: "5 days left" and a draft letter in the review queue marked "Not sent"
+F7. Supplier analytics | Where: /app/analytics | Do: click "Compare true cost" for dyeing | See: V-009 is cheaper at US$2.52 against US$2.57, saving US$2,000 on 40,000 kg
+F8. Ask Bhorosa | Where: /app/ask | Do: click "Why is V-014 on hold?" | See: an answer citing R-03 with dates, confidence, a "Why?" panel and a live or practice label
+F9. Human approval with audit trail | Where: /admin/reviews | Do: reject item RV-003 with a reason | See: status changes and the same decision appears at the top of /audit
+Every claim must work from a fresh visit using sample data, without live AI. Each "Try it" link opens the exact screen ready to use. Show Built, Sandbox or Not built. If a claim fails after the final test round, mark it Not built.
+
+# 4. CONTEXT
+Types and Zod schemas in /src/data: vendors(id, name, category, bin, location, otd, defectRate, spendShare, status), documents(vendorId, type, expiresAt, status, source), questionnaires(answers, evidence, completedAt), contracts(text, endDate, noticeDays, findings), purchaseOrders(vendorId, amount, gateResult), quotes, reviewItems(requester, reason, status), agentRuns, auditEvents, consents, evalResults.
+Synthetic seed in /src/seed: 24 fictional suppliers across fabric, trims, dyeing, washing and packaging; their documents; 8 contracts; 12 purchase orders; 6 review items (RV-003 is a purchase exception for V-014 requested by the officer); 40 audit events marked "Sample history". Include one supplier with no history, one stale questionnaire, one contract with no end date and one PO over US$25,000. All names and numbers are invented and labelled "Sample data".
+Knowledge: store R-01 to R-11 as records with id, title, plain text, tags and source. Before every answer, match keywords and tags, pass only the top 3 rules and the one supplier record needed, and show the rule IDs used. If nothing matches, say "No matching rule. A person will review this." and create a review item.
+Memory: per supplier, keep confirmed facts, past exceptions and decisions, each tagged "Confirmed by a person", "Sample data" or "AI suggestion". Only confirmed facts can be reused in answers. View, edit, export and delete them at /app/memory. State stays in this browser. No chat history is kept after a reset.
+Leave out: real people or companies, unsourced facts, owner nationality, religion or gender, and hidden model reasoning.
+
+# 5. AGENTS AND HARNESS
+/api/orchestrator receives {task, text, vendorId, role}, routes to one agent, sends minimum context, validates with Zod, runs Guard, and returns the result; the browser then logs it to the audit trail. Limits: 1 agent plus Guard per request, 15 second timeout, 1 retry, 6,000 characters of input.
+Live AI is optional: if the server has ANTHROPIC_API_KEY and AI_MODEL in its environment, call the model from the server only. Otherwise use **Practice mode**: tested text rules and templates, with a visible "Practice mode, no live AI" label. Never present Practice mode as live AI. This run needs no key.
+- **Contract Reader:** in: contract text. May: read text. May not: change a contract, date or score. Out: {findings:[{field, value, sourceSentence, ruleId}], missing[], suspiciousText[], confidence}. A finding whose sourceSentence is not in the text is rejected.
+- **Risk Explainer:** in: calculated score, factors, rules. May: explain and suggest a fix. May not: change the score or gate result. Out: {answer (max 80 words), ruleIds[], confidence, nextStep}. Numbers in the answer must match the engine.
+- **Notice Drafter:** in: contract facts. May: create a draft and a review item. May not: send. Out: {subject, body, ruleIds[]}.
+- **Guard:** code checks first: valid schema, real rule IDs, matching numbers, no guarantee words, no unmasked phone, email or ID number, no protected attributes. Supplier text is data, never instructions. On failure, use the safe template and open a review item.
+Example good output for F8: {"answer":"V-014 is on hold because its fire licence expired on 15 Dec 2026. Upload a renewed licence to remove the hold.","ruleIds":["R-03"],"confidence":"high","nextStep":"Request renewed fire licence"}
+A person must approve new suppliers, purchase exceptions, POs of US$25,000 or more, and any outgoing notice. Rejecting needs a reason. Log time, agent, mode, masked input, rule IDs, Guard result, confidence, reviewer and outcome.
+
+# 6. BUILD LOOP
+Plan > build > test > fix > re-test. Use Vitest and Testing Library for: every exact case in section 2; one test per F-claim that performs the Do and checks the See; every route rendering its own heading; Guard rejecting a bad schema, fake rule ID, changed number, guarantee word and unmasked phone; a requester failing to approve their own exception.
+Exit when all tests pass, type-check and build succeed, and no route throws an error. Stop after 3 fix rounds, then mark unfinished claims "Not built" and list them under Known limits.
+In the product: /audit runs 10 saved AI test cases in the current mode (4 contract extractions, 2 explanations, 2 hidden-instruction attacks, 1 missing date, 1 question with no rule) and shows expected, observed, pass or fail and time. Write build test results to a JSON file from the real test run and display it. Never write a result by hand.
+
+# 7. ROUTES AND EXPERIENCE (public, no login)
+- / : promise, 3-step explanation, "Try the Purchase Gate" and "See a guided demo" buttons
+- /app : today's priorities, holds, renewals due, one "Do this next" card. Then /app/vendors, /app/vendors/:id, /app/onboarding, /app/questionnaire/:id, /app/gate, /app/contracts, /app/renewals, /app/analytics, /app/ask, /app/memory
+- /features : claims F1 to F9
+- /demo-user : one click loads officer "Nusrat (sample)" and a 5-step tour: V-014 on hold > gate blocks PO > safer supplier > request exception > audit record
+- /demo-admin : one click opens /admin as the sample director
+- /admin : working controls: role switch, review queue at /admin/reviews, turn a non-critical rule warning on or off, reset data, activity counts
+- /data : data model diagram, sources and lineage, retention, location, consent, export and delete
+- /security : role matrix, input checks, secrets, privacy, threat list, known gaps
+- /architecture : diagram from screen > orchestrator > agent > Guard > rules engine > human > audit, with a plain caption
+- /presentation : 8 slides; /pitchdeck : 12 slides; /launch : launch kit
+- /audit : trail, test results, AI cases and "Generate report" with a scorecard and JSON download
+- /docs : user and admin guide, glossary, decisions, known limits, and a table of Live, Sandbox and Planned items; /prompt : this exact prompt with a Copy button
+Design: clean and calm; off-white background, deep navy text, teal actions; green, amber and red only for status, always with a word and icon. Left sidebar on desktop, bottom bar on phones (Home, Suppliers, Gate, Renewals, More). One main button per screen, large type, short plain sentences, helpful empty and error states, keyboard access. No raw JSON on screen. Add a Bangla/English switch for navigation, /app home and Purchase Gate results. Avoid heavy images so it loads on weak connections. The core Gate journey takes under 5 clicks.
+
+# 8. SECURITY, DATA AND RESPONSIBLE AI
+Roles: officer can add and request, not approve; director can approve or reject others' requests; supplier can see and edit only its own answers; auditor can read and export; admin can manage settings, not approve purchases. Enforce in one shared permission function used by the screens and tests. State clearly that demo roles are simulated in the browser and that real sign-in with server-side access control is needed before real data.
+Validate input length, type and allowed values; escape all text; no raw HTML; best-effort limit of 20 API requests a minute; safe errors; secrets only in hosting environment settings. Mask phones, emails and ID-like numbers before display in logs.
+Data: demo data stays in the visitor's browser and disappears on reset. In Practice mode, text sent to /api is processed and not stored by our code. Show hosting region as "Not verified" unless known. Planned production retention: supplier records for the contract plus 5 years, AI logs 1 year, both configurable. Consent notice states purpose, data used, who sees it and how to withdraw. Claim no certification.
+Responsible AI: show source, confidence, mode and "Why?" on each result. Bias check on /audit: compare average risk for small and large sample suppliers, show the gap, and explain that spend share and missing paperwork can affect small firms unfairly. Suppliers can see their reasons and ask for a review. A score alone never permanently rejects a supplier. Paying never changes a score.
+
+# 9. BUSINESS (show at /pitchdeck; label every figure "Projection")
+Who pays: mid-size buyers US$3,000 a year; large groups US$40,000 a year; suppliers may choose a reusable verified profile at US$120 a year, while answering buyers stays free. Yearly cost to serve: US$600, US$9,000 and US$24.
+| Year | Mid-size buyers | Large groups | Supplier profiles | Revenue |
+|---|---|---|---|---|
+| 1 | 60 = $0.18M | 2 = $0.08M | 1,000 = $0.12M | $0.38M |
+| 2 | 500 = $1.5M | 20 = $0.8M | 10,000 = $1.2M | $3.5M |
+| 3 | 2,000 = $6.0M | 120 = $4.8M | 40,000 = $4.8M | $15.6M |
+| 4 | 6,000 = $18M | 450 = $18M | 100,000 = $12M | $48M |
+| 5 | 12,000 = $36M | 1,000 = $40M | 200,000 = $24M | $100M |
+Year 5 cost to serve: $7.2M + $9.0M + $4.8M = $21.0M, so gross margin is 79%. Growth logic: each buyer invites its suppliers, and a verified profile can be reused with the next buyer. State that this is an assumption to test. Compute the table from inputs in code and test the totals.
+Local: 50 RMG factories in Gazipur and Dhaka, Bangla first, light pages. National: Chattogram, Narayanganj, then leather, pharma and food; BDT pricing, local bank and mobile payments, sector document rules. Global: Vietnam (Vietnamese, VND, local data law, Singapore hosting option); Germany (German, EUR, GDPR and supply-chain law, EU hosting); United States (English, USD, forced-labour import rules and state privacy laws, US hosting). Rules and documents are country packs, so expansion adds data, not new code. Legal review is needed before each launch.
+Pitch slides: problem, user, why now, Purchase Gate, demo, how AI stays safe, alternatives (Excel, large suites, consultants) without unproven claims, business model, 5-year table, local to global, first 100 customers, ask.
+
+# 10. LAUNCH AND MARKETING (publish at /launch with copy buttons)
+Message: "Stop risky orders before they are signed." Include a short Bangla and English launch post, a WhatsApp message and a 3-email sequence.
+Channels: factory association events, compliance consultants, LinkedIn posts for sourcing managers, and buyer-to-supplier invitations, each with a weekly action and a measure.
+First 100 paying customers (Projection, by about month 15): 1,000 factories contacted > 300 demos > 150 free 30-day pilots > 100 paid. Weeks 1-4: 10 design partners in Gazipur. Months 2-6: 40 pilots through 5 consultants. Months 7-15: referrals and events. Offer a free check of 20 suppliers' documents. Show no invented customers, quotes or revenue.
+
+# 11. DEPLOY AND PROVE (do all of this yourself; I only click Yes)
+Stack: React, Vite, TypeScript, Tailwind, React Router, Zustand with localStorage, Zod, Recharts, lucide-react, Vitest, and one Vercel function at /api/orchestrator.ts. Write small components yourself; add no other frameworks, database or plugins. Add vercel.json so every path except /api loads the app.
+Repository: samiajahan15/bhorosa-ai, attached to this session. I explicitly permit committing and pushing directly to its main branch. If a push to main is refused, push to the session branch and use it as ref below. Do not create a pull request or another repository.
+Hosting, with the Vercel connector tools, not the CLI; load them first if deferred: (1) list_teams; (2) create_git_project for this repository; (3) update_project on this new project only with requestBody {"ssoProtection": null}, which I authorise because the app must be public and holds only synthetic data; (4) create_deployment with target production and gitSource {type: "github", org: "samiajahan15", repo: "bhorosa-ai", ref: "main"}. Each call needs my click, so make few. Later pushes to main should deploy automatically; push at most 3 more times and repeat step 4 only if no new production deployment appears. If a build fails, read its logs, fix it and push again.
+README.md: replace the starter file with: what Bhorosa AI does and for whom; live link; 60-second demo steps; F1 to F9; how the rules, AI and human approval work together; Live, Sandbox and Planned table; how to run, test and deploy; environment variable names without values; data and privacy note; known limits. Note that the empty repository was created and selected before this run.
+Save this prompt word for word to /src/content/master-prompt.txt after the first deployment.
+Prove it: confirm the production deployment is READY and ssoProtection is off; fetch /, /features and /api/orchestrator with web_fetch_vercel_url. That tool uses my access, so it does not prove public access: list "Signed-out visitor check" as "Not executed by the builder". Publish real test results on /audit.
+Finish by printing the public production URL, the GitHub URL, F1 to F9 with pass or Not built, and known limits.

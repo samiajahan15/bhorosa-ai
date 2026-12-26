@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --reporter=default --reporter=json --outputFile=src/content/test-results.json",
+    "test": "node scripts/test.mjs",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {

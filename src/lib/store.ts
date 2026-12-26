@@ -19,7 +19,8 @@ const fresh = (): Data => structuredClone({
 });
 
 interface Actions {
-  role: Role; lang: 'en' | 'bn'; warnings: Warnings;
+  role: Role; lang: 'en' | 'bn'; warnings: Warnings; tour: number | null;
+  setTour: (n: number | null) => void;
   setRole: (r: Role) => void; setLang: (l: 'en' | 'bn') => void; toggleWarning: (k: keyof Warnings) => void; reset: () => void;
   log: (e: Omit<AuditEvent, 'id' | 'time' | 'source' | 'actor'> & { actor?: string }) => void;
   addRun: (r: Omit<AgentRun, 'id' | 'time'>) => void;
@@ -36,11 +37,11 @@ export type Store = Data & Actions;
 const now = () => `${DEMO_DATE}T${new Date().toISOString().slice(11, 19)}Z`;
 
 export const useStore = create<Store>()(persist((set, get) => ({
-  ...fresh(), role: 'officer', lang: 'en', warnings: { similarName: true, mediumCondition: true, staleQuestionnaire: true },
+  ...fresh(), tour: null, setTour: (tour) => set({ tour }), role: 'officer', lang: 'en', warnings: { similarName: true, mediumCondition: true, staleQuestionnaire: true },
   setRole: (role) => set({ role }),
   setLang: (lang) => set({ lang }),
   toggleWarning: (k) => { if (can(get().role, 'manageSettings')) set({ warnings: { ...get().warnings, [k]: !get().warnings[k] } }); },
-  reset: () => set({ ...fresh(), role: 'officer', warnings: { similarName: true, mediumCondition: true, staleQuestionnaire: true } }),
+  reset: () => set({ ...fresh(), role: 'officer', tour: null, warnings: { similarName: true, mediumCondition: true, staleQuestionnaire: true } }),
   log: (e) => set((s) => ({ auditEvents: [{ ...e, detail: mask(e.detail), actor: e.actor ?? USER_NAME[s.role], id: `A-${String(s.auditEvents.length + 1).padStart(3, '0')}`, time: now(), source: 'This session' }, ...s.auditEvents] })),
   addRun: (r) => set((s) => ({ agentRuns: [{ ...r, id: `RUN-${s.agentRuns.length + 1}`, time: now() }, ...s.agentRuns] })),
   addReview: (r) => {
@@ -75,6 +76,7 @@ export const useStore = create<Store>()(persist((set, get) => ({
     return id;
   },
   attachEvidence: (vendorId, q) => {
+    if (!can(get().role, 'addEvidence')) return;
     set((s) => ({ questionnaires: s.questionnaires.map((x) => (x.vendorId === vendorId ? { ...x, evidence: x.evidence.map((e, i) => (i === q ? 'Sample evidence file' : e)) } : x)) }));
     get().log({ action: 'Evidence attached', detail: `${vendorId} Q${q + 1}: sample evidence`, ruleIds: ['R-04'] });
   },
