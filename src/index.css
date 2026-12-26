@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@theme {
+  --color-paper: #faf8f4;
+  --color-navy: #13233f;
+  --color-teal: #0f6e6a;
+}
+body { background: var(--color-paper); color: var(--color-navy); font-size: 17px; font-family: system-ui, 'Noto Sans Bengali', sans-serif; }
+h1 { font-size: 1.7rem; font-weight: 700; line-height: 1.25; }
+h2 { font-size: 1.2rem; font-weight: 700; }
+a { color: var(--color-teal); }
+:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; }
+.card { background: white; border: 1px solid #e3ded3; border-radius: 14px; padding: 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; background: var(--color-teal); color: white !important; border-radius: 10px; padding: .65rem 1.1rem; font-weight: 600; cursor: pointer; text-decoration: none; min-height: 44px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-2 { background: white; color: var(--color-teal) !important; border: 1px solid var(--color-teal); }
+.field { border: 1px solid #c9c2b4; background: white; border-radius: 8px; padding: .55rem .7rem; width: 100%; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid #e9e5db; vertical-align: top; }
+.scroll { overflow-x: auto; }
