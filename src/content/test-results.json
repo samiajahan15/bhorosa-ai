@@ -1,5 +1,5 @@
 {
- "ranAt": "2026-12-26T11:22:00.810Z",
+ "ranAt": "2026-12-26T11:23:32.736Z",
  "total": 64,
  "passed": 64,
  "failed": 0,
@@ -8,19 +8,19 @@
    "file": "src/test/agents.test.ts",
    "name": "accepts a correct answer",
    "status": "passed",
-   "ms": 3
+   "ms": 5
   },
   {
    "file": "src/test/agents.test.ts",
    "name": "rejects a bad schema",
    "status": "passed",
-   "ms": 0
+   "ms": 1
   },
   {
    "file": "src/test/agents.test.ts",
    "name": "rejects a fake rule ID",
    "status": "passed",
-   "ms": 0
+   "ms": 1
   },
   {
    "file": "src/test/agents.test.ts",
@@ -44,37 +44,37 @@
    "file": "src/test/agents.test.ts",
    "name": "rejects a contract finding whose sentence is not in the text",
    "status": "passed",
-   "ms": 3
+   "ms": 4
   },
   {
    "file": "src/test/agents.test.ts",
    "name": "falls back to a safe answer and review when a live model changes a number",
    "status": "passed",
-   "ms": 1
+   "ms": 2
   },
   {
    "file": "src/test/agents.test.ts",
    "name": "all 10 saved AI cases pass in Practice mode",
    "status": "passed",
-   "ms": 3
+   "ms": 5
   },
   {
    "file": "src/test/agents.test.ts",
    "name": "API rejects input over 6,000 characters and limits requests",
    "status": "passed",
-   "ms": 2
+   "ms": 3
   },
   {
    "file": "src/test/rules.test.ts",
    "name": "V-014: C 60, D 55, Q 42, S 70, I 40, R 54 Medium and on Hold",
    "status": "passed",
-   "ms": 3
+   "ms": 4
   },
   {
    "file": "src/test/rules.test.ts",
    "name": "V-014 with fire licence renewed: C 35, R 46 Medium, no Hold",
    "status": "passed",
-   "ms": 0
+   "ms": 1
   },
   {
    "file": "src/test/rules.test.ts",
@@ -86,7 +86,7 @@
    "file": "src/test/rules.test.ts",
    "name": "V-021 scores 85, and 93 with evidence on Q4",
    "status": "passed",
-   "ms": 0
+   "ms": 1
   },
   {
    "file": "src/test/rules.test.ts",
@@ -116,13 +116,13 @@
    "file": "src/test/rules.test.ts",
    "name": "R-05 with no history uses 50 and low confidence",
    "status": "passed",
-   "ms": 0
+   "ms": 1
   },
   {
    "file": "src/test/rules.test.ts",
    "name": "R-06 blocks holds, sends large orders to the director, and suggests V-009",
    "status": "passed",
-   "ms": 13
+   "ms": 16
   },
   {
    "file": "src/test/rules.test.ts",
@@ -170,73 +170,73 @@
    "file": "src/test/ui.test.tsx",
    "name": "route /",
    "status": "passed",
-   "ms": 114
+   "ms": 81
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app",
    "status": "passed",
-   "ms": 18
+   "ms": 29
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/vendors",
    "status": "passed",
-   "ms": 50
+   "ms": 57
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/vendors/:id",
    "status": "passed",
-   "ms": 42
+   "ms": 37
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/onboarding",
    "status": "passed",
-   "ms": 14
+   "ms": 17
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/questionnaire/:id",
    "status": "passed",
-   "ms": 16
+   "ms": 20
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/gate",
    "status": "passed",
-   "ms": 29
+   "ms": 27
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/contracts",
    "status": "passed",
-   "ms": 11
+   "ms": 15
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/renewals",
    "status": "passed",
-   "ms": 24
+   "ms": 28
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/analytics",
    "status": "passed",
-   "ms": 14
+   "ms": 24
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/ask",
    "status": "passed",
-   "ms": 11
+   "ms": 18
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /app/memory",
    "status": "passed",
-   "ms": 17
+   "ms": 22
   },
   {
    "file": "src/test/ui.test.tsx",
@@ -248,145 +248,145 @@
    "file": "src/test/ui.test.tsx",
    "name": "route /demo-user",
    "status": "passed",
-   "ms": 10
+   "ms": 9
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /demo-admin",
    "status": "passed",
-   "ms": 9
+   "ms": 8
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /admin",
    "status": "passed",
-   "ms": 18
+   "ms": 12
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /admin/reviews",
    "status": "passed",
-   "ms": 16
+   "ms": 18
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /data",
    "status": "passed",
-   "ms": 13
+   "ms": 11
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /security",
    "status": "passed",
-   "ms": 13
+   "ms": 11
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /architecture",
    "status": "passed",
-   "ms": 18
+   "ms": 9
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /presentation",
    "status": "passed",
-   "ms": 12
+   "ms": 10
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /pitchdeck",
    "status": "passed",
-   "ms": 12
+   "ms": 11
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /launch",
    "status": "passed",
-   "ms": 13
+   "ms": 18
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /audit",
    "status": "passed",
-   "ms": 68
+   "ms": 44
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /docs",
    "status": "passed",
-   "ms": 22
+   "ms": 15
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "route /prompt",
    "status": "passed",
-   "ms": 15
+   "ms": 8
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "a supplier cannot open buyer screens",
    "status": "passed",
-   "ms": 10
+   "ms": 9
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "an exception requester cannot decide it",
    "status": "passed",
-   "ms": 2
+   "ms": 1
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F1: duplicate sample is blocked with R-10 and missing documents",
    "status": "passed",
-   "ms": 31
+   "ms": 29
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F2: sample evidence on Q4 changes 85 to 93 with the reason",
    "status": "passed",
-   "ms": 37
+   "ms": 30
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F3: what-if turns 54 on Hold into 46 with no Hold and shows changed bars",
    "status": "passed",
-   "ms": 31
+   "ms": 26
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F4: gate blocks PO-1042 with reason, rule, fix and safer supplier",
    "status": "passed",
-   "ms": 25
+   "ms": 18
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F5: contract reader shows dates, sources, missing audit right and the hidden instruction",
    "status": "passed",
-   "ms": 44
+   "ms": 31
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F6: V-007 shows 5 days left and drafts an unsent letter",
    "status": "passed",
-   "ms": 220
+   "ms": 229
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F7: true cost shows V-009 cheaper and the saving",
    "status": "passed",
-   "ms": 20
+   "ms": 16
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F8: Ask answers why V-014 is on hold with rule, confidence, Why and mode",
    "status": "passed",
-   "ms": 27
+   "ms": 30
   },
   {
    "file": "src/test/ui.test.tsx",
    "name": "F9: rejecting RV-003 needs a reason and appears at the top of the audit trail",
    "status": "passed",
-   "ms": 75
+   "ms": 73
   }
  ]
 }

@@ -68,7 +68,7 @@ Deploy: the GitHub repository is linked to a Vercel project; a push to `main` de
 
 ## Data and privacy
 
-Demo data stays in the visitor's browser and disappears on reset. In Practice mode, text sent to `/api` is processed and not stored by our code. Hosting region: Not verified. No certification is claimed.
+Demo data stays in the visitor's browser and disappears on reset. In Practice mode, text sent to `/api` is processed and not stored by our code. Hosting region: the API function runs in Vercel region iad1 (US East), per the deployment record; static files are served by Vercel’s CDN. No certification is claimed.
 
 ## Known limits
 
@@ -80,6 +80,6 @@ Demo data stays in the visitor's browser and disappears on reset. In Practice mo
 - Bangla covers navigation, the home screen and Purchase Gate results. Other screens are in English and the Bangla needs a native-speaker review.
 - The API limit of 20 requests a minute is best-effort and held in one server instance.
 - If live AI is turned on, Guard checks that numbers exist in the engine facts, not that each number is used in the right place.
-- Hosting region is not verified. No certification is claimed.
+- Hosting region: the API function runs in Vercel region iad1 (US East), per the deployment record; static files are served by Vercel’s CDN. No certification is claimed.
 - Signed-out visitor check: Not executed by the builder.
 - Inputs for planning (150 suppliers, 900 documents, 12 hours a week, US$10,000 late cost) are assumptions to validate in pilots.
